@@ -5,9 +5,11 @@ const path = require("path");
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, "global_stats.json");
 
-// Load or initialize global data
+// Load or initialize global data. totalMatchups is intentionally NOT a
+// stored field — it's always derived from summed wins (see getTotalMatchups
+// below), so it can never drift from what the per-Pokemon records actually
+// support the way an independently-synced counter could.
 let globalData = {
-  totalMatchups: 0,
   stats: {}, // pokemon_number -> { wins, losses }
   headToHead: {} // "winner_vs_loser" -> count
 };
@@ -16,7 +18,6 @@ if (fs.existsSync(DATA_FILE)) {
   try {
     const raw = fs.readFileSync(DATA_FILE, "utf8");
     const parsed = JSON.parse(raw);
-    globalData.totalMatchups = parsed.totalMatchups || 0;
     globalData.stats = parsed.stats || {};
     globalData.headToHead = parsed.headToHead || {};
 
@@ -32,6 +33,14 @@ if (fs.existsSync(DATA_FILE)) {
 
 function saveData() {
   fs.writeFileSync(DATA_FILE, JSON.stringify(globalData, null, 2), "utf8");
+}
+
+function getTotalMatchups() {
+  let total = 0;
+  for (const num in globalData.stats) {
+    total += globalData.stats[num].wins || 0;
+  }
+  return total;
 }
 
 const server = http.createServer((req, res) => {
@@ -51,7 +60,7 @@ const server = http.createServer((req, res) => {
   // GET /api/stats -> Return global stats and head-to-head data
   if (req.method === "GET" && url.pathname === "/api/stats") {
     res.writeHead(200, { "Content-Type": "application/json" });
-    res.end(JSON.stringify(globalData));
+    res.end(JSON.stringify({ ...globalData, totalMatchups: getTotalMatchups() }));
     return;
   }
 
@@ -68,7 +77,6 @@ const server = http.createServer((req, res) => {
 
           globalData.stats[winner].wins += 1;
           globalData.stats[loser].losses += 1;
-          globalData.totalMatchups += 1;
 
           // Record Head-to-Head
           const h2hKey = `${winner}_vs_${loser}`;
@@ -77,7 +85,7 @@ const server = http.createServer((req, res) => {
           saveData();
 
           res.writeHead(200, { "Content-Type": "application/json" });
-          res.end(JSON.stringify({ success: true, totalMatchups: globalData.totalMatchups }));
+          res.end(JSON.stringify({ success: true, totalMatchups: getTotalMatchups() }));
           return;
         }
       } catch (e) {
@@ -95,11 +103,8 @@ const server = http.createServer((req, res) => {
     req.on("data", (chunk) => { body += chunk; });
     req.on("end", () => {
       try {
-        const { totalMatchups, stats, headToHead } = JSON.parse(body);
-        if (totalMatchups && stats) {
-          if (totalMatchups > globalData.totalMatchups) {
-            globalData.totalMatchups = totalMatchups;
-          }
+        const { stats, headToHead } = JSON.parse(body);
+        if (stats) {
           for (const num in stats) {
             const incoming = stats[num] || {};
             if (!globalData.stats[num]) {
@@ -119,7 +124,7 @@ const server = http.createServer((req, res) => {
           }
           saveData();
           res.writeHead(200, { "Content-Type": "application/json" });
-          res.end(JSON.stringify({ success: true, totalMatchups: globalData.totalMatchups }));
+          res.end(JSON.stringify({ success: true, totalMatchups: getTotalMatchups() }));
           return;
         }
       } catch (e) {

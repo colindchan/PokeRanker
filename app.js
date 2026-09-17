@@ -1,5 +1,6 @@
 const GLOBAL_STORAGE_KEY = "pokemon-ranker-global-v7";
-const THEME_KEY = "pokemon-ranker-theme";
+const BG_COLOR_KEY = "pokemon-ranker-bg-color";
+const DEFAULT_BG_COLOR = "#f2f2f2";
 
 // Optional: Set your hosted backend API URL here if hosted separately (e.g. "https://pokeranker.onrender.com")
 const API_BASE_URL = window.location.origin;
@@ -27,6 +28,28 @@ function showToast(message) {
   toast.textContent = message;
   toast.hidden = false;
   setTimeout(() => { toast.hidden = true; }, 3000);
+}
+
+// Relative luminance (WCAG formula) of a #rrggbb color, used to decide
+// whether text sitting directly on the user-chosen background should be
+// black or white to stay readable against any color they pick.
+function relativeLuminance(hex) {
+  const m = hex.replace("#", "");
+  const r = parseInt(m.substring(0, 2), 16) / 255;
+  const g = parseInt(m.substring(2, 4), 16) / 255;
+  const b = parseInt(m.substring(4, 6), 16) / 255;
+  const [rl, gl, bl] = [r, g, b].map((c) => (c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4)));
+  return 0.2126 * rl + 0.7152 * gl + 0.0722 * bl;
+}
+
+// Apply the chosen background color and pick a readable on-app text color
+// (black or white) based on how light or dark that color is.
+function applyBgColor(hex) {
+  const root = document.documentElement.style;
+  root.setProperty("--bg-app", hex);
+  const isDark = relativeLuminance(hex) < 0.5;
+  root.setProperty("--text-on-app", isDark ? "#ffffff" : "#0a0a0a");
+  root.setProperty("--text-on-app-muted", isDark ? "rgb(255 255 255 / 0.72)" : "rgb(10 10 10 / 0.65)");
 }
 
 // Wilson score CENTER estimate (not the lower bound): shrinks a small sample
@@ -494,23 +517,42 @@ function shareTopTen() {
 
 // Event Listeners
 document.addEventListener("DOMContentLoaded", () => {
-  // Theme initialization
-  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
-  document.documentElement.setAttribute("data-theme", savedTheme);
-  const themeBtn = $("#theme-toggle");
-  if (themeBtn) {
-    const iconEl = themeBtn.querySelector(".theme-icon");
-    iconEl.textContent = savedTheme === "dark" ? "☀️" : "🌙";
-    themeBtn.onclick = () => {
-      const current = document.documentElement.getAttribute("data-theme");
-      const next = current === "dark" ? "light" : "dark";
-      document.documentElement.setAttribute("data-theme", next);
-      localStorage.setItem(THEME_KEY, next);
-      iconEl.style.transform = "scale(0) rotate(180deg)";
-      setTimeout(() => {
-        iconEl.textContent = next === "dark" ? "☀️" : "🌙";
-        iconEl.style.transform = "scale(1) rotate(0deg)";
-      }, 150);
+  // Background color setting: replaces the old light/dark toggle with a
+  // user-chosen background color, applied via a CSS custom property.
+  const savedBgColor = localStorage.getItem(BG_COLOR_KEY) || DEFAULT_BG_COLOR;
+  applyBgColor(savedBgColor);
+
+  const settingsToggle = $("#settings-toggle");
+  const settingsPanel = $("#settings-panel");
+  const bgColorInput = $("#bg-color-input");
+  const bgColorReset = $("#bg-color-reset");
+
+  if (bgColorInput) bgColorInput.value = savedBgColor;
+
+  if (settingsToggle && settingsPanel) {
+    settingsToggle.onclick = (e) => {
+      e.stopPropagation();
+      settingsPanel.hidden = !settingsPanel.hidden;
+    };
+    settingsPanel.addEventListener("click", (e) => e.stopPropagation());
+    document.addEventListener("click", () => { settingsPanel.hidden = true; });
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") settingsPanel.hidden = true;
+    });
+  }
+
+  if (bgColorInput) {
+    bgColorInput.oninput = (e) => {
+      applyBgColor(e.target.value);
+      localStorage.setItem(BG_COLOR_KEY, e.target.value);
+    };
+  }
+
+  if (bgColorReset) {
+    bgColorReset.onclick = () => {
+      applyBgColor(DEFAULT_BG_COLOR);
+      localStorage.removeItem(BG_COLOR_KEY);
+      if (bgColorInput) bgColorInput.value = DEFAULT_BG_COLOR;
     };
   }
 

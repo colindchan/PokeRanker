@@ -1,64 +1,42 @@
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
-  /* Color Palette - Light Mode */
-  --bg-app: #dc2626;
+  /* Color Palette — black & white. --bg-app is the one user-customizable
+     color (via the Settings color picker); everything else stays
+     grayscale. --text-on-app / --text-on-app-muted are set dynamically in
+     JS based on the chosen background's brightness, so header/footer text
+     stays readable against whatever color is picked (see applyBgColor). */
+  --bg-app: #f2f2f2;
   --bg-surface: #ffffff;
-  --bg-subtle: #f1f3f5;
-  --bg-active: #e9ecef;
+  --bg-subtle: #f2f2f2;
+  --bg-active: #e5e5e5;
 
-  --border-color: #dee2e6;
-  --border-strong: #ced4da;
+  --border-color: #d4d4d4;
+  --border-strong: #a3a3a3;
 
-  --text-primary: #1a1d20;
-  --text-secondary: #495057;
-  --text-muted: #6c757d;
+  --text-primary: #0a0a0a;
+  --text-secondary: #404040;
+  --text-muted: #737373;
 
-  /* Text sitting directly on --bg-app (page titles, footer, labels) rather
-     than on a --bg-surface card — needs to stay readable against solid red
-     in both themes, so it's white regardless of light/dark mode. */
-  --text-on-app: #ffffff;
-  --text-on-app-muted: rgb(255 255 255 / 0.78);
-  
-  --primary-color: #2563eb;
-  --primary-hover: #1d4ed8;
-  --primary-light: #eff6ff;
-  
-  --danger-color: #dc3545;
-  --danger-hover: #bd2130;
-  
+  --text-on-app: #0a0a0a;
+  --text-on-app-muted: rgb(10 10 10 / 0.65);
+
+  --primary-color: #0a0a0a;
+  --primary-hover: #262626;
+  --primary-light: #e5e5e5;
+
+  --danger-color: #0a0a0a;
+  --danger-hover: #262626;
+
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
   --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.08), 0 4px 6px -4px rgb(0 0 0 / 0.05);
-  
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 16px;
+
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 6px;
 
   --ease: cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-[data-theme="dark"] {
-  /* Color Palette - Dark Mode */
-  --bg-app: #7f1d1d;
-  --bg-surface: #1e293b;
-  --bg-subtle: #334155;
-  --bg-active: #475569;
-  
-  --border-color: #334155;
-  --border-strong: #475569;
-  
-  --text-primary: #f8fafc;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  
-  --primary-color: #3b82f6;
-  --primary-hover: #60a5fa;
-  --primary-light: #1e3a8a;
-  
-  --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.3);
-  --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.4);
-  --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.5);
 }
 
 * {
@@ -127,7 +105,7 @@ button, input, select {
 .brand-wordmark {
   font-family: "Noto Sans", sans-serif;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--text-on-app);
   user-select: none;
@@ -167,7 +145,7 @@ button, input, select {
   color: var(--text-secondary);
   background: transparent;
   cursor: pointer;
-  font-weight: 600;
+  font-weight: 500;
   font-size: 14px;
   transition: color 0.15s var(--ease), transform 0.15s var(--ease);
 }
@@ -211,9 +189,54 @@ button, input, select {
   transform: scale(0.92);
 }
 
-.theme-icon {
-  display: inline-block;
-  transition: transform 0.2s var(--ease);
+.settings-wrap {
+  position: relative;
+}
+
+.settings-panel {
+  position: absolute;
+  top: 46px;
+  right: 0;
+  z-index: 50;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 200px;
+  padding: 14px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-lg);
+  animation: fadeIn 0.15s var(--ease);
+}
+
+.settings-label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.settings-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.settings-row input[type="color"] {
+  width: 40px;
+  height: 34px;
+  padding: 2px;
+  border: 1px solid var(--border-color);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+
+.settings-row .text-button {
+  flex: 1;
+  justify-content: center;
 }
 
 /* Views */
@@ -268,7 +291,7 @@ h2 {
   margin: 0;
   font-family: "Noto Sans", sans-serif;
   font-size: 28px;
-  font-weight: 700;
+  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-on-app);
 }
@@ -303,7 +326,7 @@ h2 {
   background-color: var(--bg-surface);
   cursor: pointer;
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
   transition: all 0.15s var(--ease);
 }
 
@@ -321,7 +344,7 @@ h2 {
 }
 
 .text-button.danger:hover {
-  background-color: rgb(220 53 69 / 0.1);
+  background-color: var(--bg-subtle);
   border-color: var(--danger-color);
 }
 
@@ -401,20 +424,20 @@ h2 {
   display: inline-flex;
   align-items: center;
   padding: 3px 8px;
-  border-radius: 6px;
+  border-radius: var(--radius-sm);
   font-family: "Noto Sans", sans-serif;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: #fff;
-  background-color: #3b82f6;
+  background-color: #737373;
   letter-spacing: 0.02em;
   box-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
 
-.ovr-badge.tier-90 { background-color: #eab308; color: #1a1a1a; }
-.ovr-badge.tier-80 { background-color: #10b981; }
-.ovr-badge.tier-70 { background-color: #3b82f6; }
-.ovr-badge.tier-60 { background-color: #64748b; }
+.ovr-badge.tier-90 { background-color: #0a0a0a; }
+.ovr-badge.tier-80 { background-color: #262626; }
+.ovr-badge.tier-70 { background-color: #525252; }
+.ovr-badge.tier-60 { background-color: #a3a3a3; }
 
 .pokemon-art-wrap {
   display: grid;
@@ -452,14 +475,14 @@ h2 {
   color: var(--text-muted);
   font-family: "Noto Sans", monospace;
   font-size: 14px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .pokemon-card h3 {
   margin: 0;
   font-family: "Noto Sans", sans-serif;
   font-size: 22px;
-  font-weight: 700;
+  font-weight: 600;
   text-align: right;
 }
 
@@ -474,7 +497,7 @@ h2 {
   color: #fff;
   background-color: var(--primary-color);
   cursor: pointer;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 15px;
   transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
@@ -502,7 +525,7 @@ h2 {
   color: var(--text-secondary);
   background-color: var(--bg-surface);
   font-family: "Noto Sans", sans-serif;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 13px;
   box-shadow: var(--shadow-sm);
 }
@@ -548,7 +571,7 @@ h2 {
 
 .filter-label {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--text-on-app-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -573,7 +596,7 @@ h2 {
   background: transparent;
   color: var(--text-secondary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s var(--ease);
@@ -619,7 +642,7 @@ h2 {
   color: var(--text-muted);
   font-family: "Noto Sans", sans-serif;
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s var(--ease);
 }
@@ -646,7 +669,7 @@ h2 {
   background-color: var(--bg-surface);
   color: var(--text-secondary);
   font-size: 12px;
-  font-weight: 600;
+  font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -664,7 +687,7 @@ h2 {
   color: var(--text-secondary);
   background-color: var(--bg-surface);
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Table */
@@ -711,7 +734,7 @@ th {
   color: var(--text-muted);
   background-color: var(--bg-subtle);
   font-size: 11px;
-  font-weight: 700;
+  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -733,14 +756,14 @@ tr:hover td {
 td:first-child {
   color: var(--text-muted);
   font-family: "Noto Sans", sans-serif;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .rank-name {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-weight: 700;
+  font-weight: 600;
 }
 
 .rank-name img {
@@ -756,7 +779,7 @@ td:first-child {
 
 .rate {
   color: var(--text-primary);
-  font-weight: 700;
+  font-weight: 600;
 }
 
 /* Disclosure Page */
@@ -818,7 +841,7 @@ td:first-child {
   color: var(--text-on-app);
   font-family: "Noto Sans", sans-serif;
   font-size: 18px;
-  font-weight: 700;
+  font-weight: 600;
   margin-left: 6px;
 }
 
@@ -834,7 +857,7 @@ td:first-child {
   background-color: var(--text-primary);
   box-shadow: var(--shadow-lg);
   font-size: 14px;
-  font-weight: 600;
+  font-weight: 500;
   animation: fadeIn 0.2s ease;
 }
 
@@ -946,10 +969,10 @@ td:first-child {
   align-items: center;
   gap: 6px;
   padding: 6px 14px;
-  border-radius: 100px;
+  border-radius: var(--radius-sm);
   border: 1px solid var(--border-color);
   background-color: var(--bg-subtle);
   color: var(--text-secondary);
   font-size: 13px;
-  font-weight: 600;
+  font-weight: 500;
 }

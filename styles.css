@@ -1,12 +1,10 @@
 :root {
   color-scheme: light;
 
-  /* Color Palette — black & white. --bg-app is the one user-customizable
-     color (via the Settings color picker); everything else stays
-     grayscale. --text-on-app / --text-on-app-muted are set dynamically in
-     JS based on the chosen background's brightness, so header/footer text
-     stays readable against whatever color is picked (see applyBgColor). */
-  --bg-app: #f2f2f2;
+  /* Color Palette — fixed vibrant red page background; every UI element
+     (cards, buttons, badges, controls) stays white or light gray so
+     nothing but the background itself carries color. */
+  --bg-app: #dc2626;
   --bg-surface: #ffffff;
   --bg-subtle: #f2f2f2;
   --bg-active: #e5e5e5;
@@ -18,15 +16,19 @@
   --text-secondary: #404040;
   --text-muted: #737373;
 
-  --text-on-app: #0a0a0a;
-  --text-on-app-muted: rgb(10 10 10 / 0.65);
+  /* Text sitting directly on --bg-app (page titles, footer, labels) rather
+     than on a --bg-surface card — white for contrast against solid red. */
+  --text-on-app: #ffffff;
+  --text-on-app-muted: rgb(255 255 255 / 0.78);
 
-  --primary-color: #0a0a0a;
-  --primary-hover: #262626;
-  --primary-light: #e5e5e5;
+  /* "Primary" emphasis is a light gray fill with dark text, matching every
+     other UI element instead of standing out as a solid dark color. */
+  --primary-color: #e5e5e5;
+  --primary-hover: #d4d4d4;
+  --primary-light: #f2f2f2;
 
-  --danger-color: #0a0a0a;
-  --danger-hover: #262626;
+  --danger-color: #a3a3a3;
+  --danger-hover: #737373;
 
   --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
   --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.07), 0 2px 4px -2px rgb(0 0 0 / 0.05);
@@ -41,6 +43,7 @@
 
 * {
   box-sizing: border-box;
+  font-weight: 600;
 }
 
 /* Fix CSS [hidden] specificity issue */
@@ -105,7 +108,6 @@ button, input, select {
 .brand-wordmark {
   font-family: "Noto Sans", sans-serif;
   font-size: 22px;
-  font-weight: 600;
   letter-spacing: -0.03em;
   color: var(--text-on-app);
   user-select: none;
@@ -145,7 +147,6 @@ button, input, select {
   color: var(--text-secondary);
   background: transparent;
   cursor: pointer;
-  font-weight: 500;
   font-size: 14px;
   transition: color 0.15s var(--ease), transform 0.15s var(--ease);
 }
@@ -160,83 +161,6 @@ button, input, select {
 
 .tab:active {
   transform: scale(0.96);
-}
-
-.header-actions {
-  display: flex;
-  align-items: center;
-}
-
-.icon-button {
-  display: grid;
-  place-items: center;
-  width: 38px;
-  height: 38px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  cursor: pointer;
-  font-size: 16px;
-  transition: background-color 0.15s var(--ease), border-color 0.15s var(--ease), transform 0.15s var(--ease);
-}
-
-.icon-button:hover {
-  background-color: var(--bg-subtle);
-  border-color: var(--border-strong);
-}
-
-.icon-button:active {
-  transform: scale(0.92);
-}
-
-.settings-wrap {
-  position: relative;
-}
-
-.settings-panel {
-  position: absolute;
-  top: 46px;
-  right: 0;
-  z-index: 50;
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  min-width: 200px;
-  padding: 14px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-md);
-  box-shadow: var(--shadow-lg);
-  animation: fadeIn 0.15s var(--ease);
-}
-
-.settings-label {
-  font-size: 12px;
-  font-weight: 600;
-  color: var(--text-secondary);
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.settings-row {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.settings-row input[type="color"] {
-  width: 40px;
-  height: 34px;
-  padding: 2px;
-  border: 1px solid var(--border-color);
-  border-radius: var(--radius-sm);
-  background: var(--bg-surface);
-  cursor: pointer;
-}
-
-.settings-row .text-button {
-  flex: 1;
-  justify-content: center;
 }
 
 /* Views */
@@ -291,7 +215,6 @@ h2 {
   margin: 0;
   font-family: "Noto Sans", sans-serif;
   font-size: 28px;
-  font-weight: 600;
   letter-spacing: -0.02em;
   color: var(--text-on-app);
 }
@@ -326,7 +249,6 @@ h2 {
   background-color: var(--bg-surface);
   cursor: pointer;
   font-size: 13px;
-  font-weight: 500;
   transition: all 0.15s var(--ease);
 }
 
@@ -349,7 +271,7 @@ h2 {
 }
 
 .text-button.primary {
-  color: #fff;
+  color: var(--text-primary);
   background-color: var(--primary-color);
   border-color: var(--primary-color);
 }
@@ -427,17 +349,16 @@ h2 {
   border-radius: var(--radius-sm);
   font-family: "Noto Sans", sans-serif;
   font-size: 12px;
-  font-weight: 600;
-  color: #fff;
-  background-color: #737373;
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  border: 1.5px solid var(--border-strong);
   letter-spacing: 0.02em;
-  box-shadow: 0 1px 2px rgba(0,0,0,0.1);
 }
 
-.ovr-badge.tier-90 { background-color: #0a0a0a; }
-.ovr-badge.tier-80 { background-color: #262626; }
-.ovr-badge.tier-70 { background-color: #525252; }
-.ovr-badge.tier-60 { background-color: #a3a3a3; }
+.ovr-badge.tier-90 { border-color: #0a0a0a; }
+.ovr-badge.tier-80 { border-color: #404040; }
+.ovr-badge.tier-70 { border-color: #737373; }
+.ovr-badge.tier-60 { border-color: var(--border-color); }
 
 .pokemon-art-wrap {
   display: grid;
@@ -475,14 +396,12 @@ h2 {
   color: var(--text-muted);
   font-family: "Noto Sans", monospace;
   font-size: 14px;
-  font-weight: 600;
 }
 
 .pokemon-card h3 {
   margin: 0;
   font-family: "Noto Sans", sans-serif;
   font-size: 22px;
-  font-weight: 600;
   text-align: right;
 }
 
@@ -491,13 +410,12 @@ h2 {
   align-items: center;
   justify-content: center;
   width: 100%;
-  border: 1px solid var(--primary-color);
+  border: 1px solid var(--border-strong);
   padding: 12px 16px;
   border-radius: var(--radius-md);
-  color: #fff;
+  color: var(--text-primary);
   background-color: var(--primary-color);
   cursor: pointer;
-  font-weight: 600;
   font-size: 15px;
   transition: background-color 0.15s var(--ease), transform 0.15s var(--ease);
 }
@@ -525,7 +443,6 @@ h2 {
   color: var(--text-secondary);
   background-color: var(--bg-surface);
   font-family: "Noto Sans", sans-serif;
-  font-weight: 600;
   font-size: 13px;
   box-shadow: var(--shadow-sm);
 }
@@ -571,7 +488,6 @@ h2 {
 
 .filter-label {
   font-size: 12px;
-  font-weight: 600;
   color: var(--text-on-app-muted);
   text-transform: uppercase;
   letter-spacing: 0.04em;
@@ -596,7 +512,6 @@ h2 {
   background: transparent;
   color: var(--text-secondary);
   font-size: 12px;
-  font-weight: 500;
   cursor: pointer;
   white-space: nowrap;
   transition: all 0.15s var(--ease);
@@ -642,7 +557,6 @@ h2 {
   color: var(--text-muted);
   font-family: "Noto Sans", sans-serif;
   font-size: 11px;
-  font-weight: 600;
   cursor: pointer;
   transition: all 0.15s var(--ease);
 }
@@ -657,9 +571,9 @@ h2 {
 }
 
 .gen-btn.is-active {
-  color: #fff;
+  color: var(--text-primary);
   background-color: var(--primary-color);
-  border-color: var(--primary-color);
+  border-color: var(--border-strong);
 }
 
 .gen-all-btn {
@@ -669,7 +583,6 @@ h2 {
   background-color: var(--bg-surface);
   color: var(--text-secondary);
   font-size: 12px;
-  font-weight: 500;
   cursor: pointer;
   transition: all 0.15s ease;
 }
@@ -687,7 +600,6 @@ h2 {
   color: var(--text-secondary);
   background-color: var(--bg-surface);
   font-size: 12px;
-  font-weight: 600;
 }
 
 /* Table */
@@ -734,7 +646,6 @@ th {
   color: var(--text-muted);
   background-color: var(--bg-subtle);
   font-size: 11px;
-  font-weight: 600;
   text-transform: uppercase;
   letter-spacing: 0.05em;
 }
@@ -756,14 +667,12 @@ tr:hover td {
 td:first-child {
   color: var(--text-muted);
   font-family: "Noto Sans", sans-serif;
-  font-weight: 600;
 }
 
 .rank-name {
   display: flex;
   align-items: center;
   gap: 12px;
-  font-weight: 600;
 }
 
 .rank-name img {
@@ -779,7 +688,6 @@ td:first-child {
 
 .rate {
   color: var(--text-primary);
-  font-weight: 600;
 }
 
 /* Disclosure Page */
@@ -841,7 +749,6 @@ td:first-child {
   color: var(--text-on-app);
   font-family: "Noto Sans", sans-serif;
   font-size: 18px;
-  font-weight: 600;
   margin-left: 6px;
 }
 
@@ -853,11 +760,11 @@ td:first-child {
   z-index: 100;
   padding: 12px 20px;
   border-radius: var(--radius-md);
-  color: #fff;
-  background-color: var(--text-primary);
+  color: var(--text-primary);
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-color);
   box-shadow: var(--shadow-lg);
   font-size: 14px;
-  font-weight: 500;
   animation: fadeIn 0.2s ease;
 }
 
@@ -883,7 +790,6 @@ td:first-child {
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tab { flex: 0 0 auto; padding: 7px 10px; font-size: 12px; white-space: nowrap; }
-  .icon-button { width: 34px; height: 34px; flex-shrink: 0; }
 
   .intro-row { margin-bottom: 14px; }
   h2 { font-size: 22px; }
@@ -974,5 +880,4 @@ td:first-child {
   background-color: var(--bg-subtle);
   color: var(--text-secondary);
   font-size: 13px;
-  font-weight: 500;
 }

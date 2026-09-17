@@ -1,4 +1,5 @@
 const GLOBAL_STORAGE_KEY = "pokemon-ranker-global-v7";
+const THEME_KEY = "pokemon-ranker-theme";
 
 // Optional: Set your hosted backend API URL here if hosted separately (e.g. "https://pokeranker.onrender.com")
 const API_BASE_URL = window.location.origin;
@@ -493,6 +494,25 @@ function shareTopTen() {
 
 // Event Listeners
 document.addEventListener("DOMContentLoaded", () => {
+  // Theme initialization
+  const savedTheme = localStorage.getItem(THEME_KEY) || "light";
+  document.documentElement.setAttribute("data-theme", savedTheme);
+  const themeBtn = $("#theme-toggle");
+  if (themeBtn) {
+    const iconEl = themeBtn.querySelector(".theme-icon");
+    iconEl.textContent = savedTheme === "dark" ? "☀️" : "🌙";
+    themeBtn.onclick = () => {
+      const current = document.documentElement.getAttribute("data-theme");
+      const next = current === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+      iconEl.style.transform = "scale(0) rotate(180deg)";
+      setTimeout(() => {
+        iconEl.textContent = next === "dark" ? "☀️" : "🌙";
+        iconEl.style.transform = "scale(1) rotate(0deg)";
+      }, 150);
+    };
+  }
 
   // Navigation tabs switching, with a sliding indicator behind the active tab
   const tabIndicator = $(".tab-indicator");

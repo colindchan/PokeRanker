@@ -2,5 +2,7 @@
 node_modules/
 .claude/
 
-# Local-dev vote storage (server.js writes this when Redis isn't configured)
-global_stats.json
+# Wrangler local state (simulated D1) and local secrets
+.wrangler/
+.dev.vars*
+.env*

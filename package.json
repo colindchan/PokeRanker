@@ -1,12 +1,17 @@
 {
   "name": "pokemon-ranker",
   "version": "1.0.0",
+  "private": true,
   "description": "Pokémon Ranker Global Community Leaderboard",
-  "main": "server.js",
+  "type": "module",
   "scripts": {
-    "start": "node server.js"
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.176.1"
   },
   "engines": {
-    "node": ">=18.0.0"
+    "node": ">=20.0.0"
   }
 }

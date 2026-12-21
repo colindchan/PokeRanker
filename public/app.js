@@ -1,13 +1,12 @@
-const GLOBAL_STORAGE_KEY = "pokemon-ranker-global-v7";
+const GLOBAL_STORAGE_KEY = "pokemon-ranker-global-v8";
 const THEME_KEY = "pokemon-ranker-theme";
 
-// Optional: Set your hosted backend API URL here if hosted separately (e.g. "https://pokeranker.onrender.com")
+// The API is served from the same origin as the page.
 const API_BASE_URL = window.location.origin;
 
 const state = {
   pokemon: [],
   globalResults: {},
-  headToHead: {},
   globalMatchups: 0,
   current: [],
   nextPair: [],
@@ -94,8 +93,8 @@ function setImgSrcWithFallback(imgEl, pokemon) {
 }
 
 // Read the current-version local cache only. Deliberately does NOT fall back
-// to any older versioned key: the server is the source of truth (durable via
-// Redis) and a stale local cache from an old browser session re-injecting
+// to any older versioned key: the server is the source of truth (a D1
+// database) and a stale local cache from an old browser session re-injecting
 // itself via the /api/sync "restore" path is exactly what undid a deliberate
 // server-side reset before. Bumping GLOBAL_STORAGE_KEY orphans every old
 // cache immediately, everywhere, without needing to touch each browser.
@@ -112,8 +111,7 @@ function loadSavedLocalStorage() {
   return null;
 }
 
-// Fetch with a timeout, since Render's free tier can take 30-50s to wake up
-// from a cold start, which a plain fetch() may otherwise hang on indefinitely
+// Fetch with a timeout so a slow or unreachable server can't hang the app
 // (especially over a slow/unstable connection) before the browser gives up.
 async function fetchWithTimeout(url, options, timeoutMs) {
   const controller = new AbortController();
@@ -143,9 +141,6 @@ async function syncGlobalApiData() {
           if (data.stats) {
             state.globalResults = data.stats;
           }
-          if (data.headToHead) {
-            state.headToHead = data.headToHead;
-          }
           saveGlobalState();
         } else if (state.globalMatchups > 0) {
           // Auto-restore server data if server restarted/reset. The server
@@ -154,10 +149,7 @@ async function syncGlobalApiData() {
           await fetchWithTimeout(`${API_BASE_URL}/api/sync`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              stats: state.globalResults,
-              headToHead: state.headToHead,
-            }),
+            body: JSON.stringify({ stats: state.globalResults }),
           }, 12000);
         }
         renderMatchup();
@@ -199,7 +191,6 @@ async function loadPokemonData() {
   const savedGlobal = loadSavedLocalStorage();
   if (savedGlobal) {
     state.globalResults = savedGlobal.results || {};
-    state.headToHead = savedGlobal.headToHead || {};
     state.globalMatchups = savedGlobal.matchups || 0;
   }
 
@@ -215,7 +206,6 @@ function saveGlobalState() {
     GLOBAL_STORAGE_KEY,
     JSON.stringify({
       results: state.globalResults,
-      headToHead: state.headToHead,
       matchups: state.globalMatchups,
     })
   );
@@ -324,10 +314,6 @@ function choose(winner) {
   const loserStats = getGlobalStats(loser.number);
   loserStats.losses += 1;
 
-  // Head to Head tracking
-  const h2hKey = `${winner.number}_vs_${loser.number}`;
-  state.headToHead[h2hKey] = (state.headToHead[h2hKey] || 0) + 1;
-
   state.globalMatchups += 1;
   saveGlobalState();
 
@@ -418,7 +404,7 @@ function renderRankings() {
     .join("");
 }
 
-// Social Share feature (Includes website link pokeranker.onrender.com)
+// Social Share feature (includes a link back to this site)
 function shareTopTen() {
   const sorted = getSortedPokemon();
   const top10 = sorted.slice(0, 10);
@@ -432,7 +418,7 @@ function shareTopTen() {
     text += `${idx + 1}. ${p.name} (${ovr} OVR) — ${rate}\n`;
   });
 
-  text += "\nVote on Pokémon matchups in PokéRanker: https://pokeranker.onrender.com";
+  text += `\nVote on Pokémon matchups in PokéRanker: ${window.location.origin}`;
 
   if (navigator.clipboard && navigator.clipboard.writeText) {
     navigator.clipboard.writeText(text).then(() => {

@@ -195,8 +195,8 @@ def main():
     parser.add_argument("--limit", type=int, default=None, help="Only process the first N Pokémon.")
     parser.add_argument("--delay", type=float, default=1.0, help="Delay in seconds between requests.")
     parser.add_argument("--max-dex", type=int, default=DEFAULT_MAX_DEX, help="Fallback National Dex maximum.")
-    parser.add_argument("--output-dir", default="pokemon_images", help="Folder for downloaded images.")
-    parser.add_argument("--log", default="pokemon_images_log.csv", help="CSV log file path.")
+    parser.add_argument("--output-dir", default="public/images", help="Folder for downloaded images.")
+    parser.add_argument("--log", default="data/pokemon_images_log.csv", help="CSV log file path.")
     args = parser.parse_args()
 
     output_dir = Path(args.output_dir)

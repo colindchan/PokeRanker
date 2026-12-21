@@ -1,0 +1,6 @@
+.DS_Store
+node_modules/
+.claude/
+
+# Local-dev vote storage (server.js writes this when Redis isn't configured)
+global_stats.json

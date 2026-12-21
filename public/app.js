@@ -67,12 +67,11 @@ function getOvrClass(ovr) {
   return "tier-60";
 }
 
-// Primary image path builder (Root level part_01/0001_bulbasaur.png)
+// Local image path, e.g. images/0001_bulbasaur.png
 function getPrimaryImageUrl(pokemon) {
   const numStr = String(pokemon.number).padStart(4, "0");
-  const partNum = String(Math.floor((pokemon.number - 1) / 50) + 1).padStart(2, "0");
   const fn = pokemon.fileName || pokemon.name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-  return `part_${partNum}/${numStr}_${fn}.png`;
+  return `images/${numStr}_${fn}.png`;
 }
 
 function getFallbackImageUrl(pokemon) {
@@ -80,41 +79,18 @@ function getFallbackImageUrl(pokemon) {
   return `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/other/official-artwork/${pokemon.number}.png`;
 }
 
-// Multi-path smart fallback loader
+// Load the local image, falling back to the remote artwork, then to a sprite.
 function setImgSrcWithFallback(imgEl, pokemon) {
-  const numStr = String(pokemon.number).padStart(4, "0");
-  const partNum = String(Math.floor((pokemon.number - 1) / 50) + 1).padStart(2, "0");
-  const fn = pokemon.fileName || pokemon.name.toLowerCase().replace(/[^a-z0-9]+/g, "_");
-
-  imgEl.src = `part_${partNum}/${numStr}_${fn}.png`;
+  imgEl.src = getPrimaryImageUrl(pokemon);
   imgEl.alt = pokemon.name;
 
   imgEl.onerror = () => {
-    imgEl.src = `pokemon_images/part_${partNum}/${numStr}_${fn}.png`;
+    imgEl.src = getFallbackImageUrl(pokemon);
 
     imgEl.onerror = () => {
-      imgEl.src = getFallbackImageUrl(pokemon);
-
-      imgEl.onerror = () => {
-        imgEl.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.number}.png`;
-      };
+      imgEl.src = `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${pokemon.number}.png`;
     };
   };
-}
-
-// Parse CSV fallback if JS dataset missing
-function parseCsvLine(line) {
-  const values = [];
-  let value = "";
-  let quoted = false;
-  for (let i = 0; i < line.length; i += 1) {
-    const char = line[i];
-    if (char === '"') quoted = !quoted;
-    else if (char === "," && !quoted) { values.push(value); value = ""; }
-    else value += char;
-  }
-  values.push(value.replace(/\r$/, ""));
-  return values;
 }
 
 // Read the current-version local cache only. Deliberately does NOT fall back
@@ -217,30 +193,7 @@ async function sendVoteToApi(winnerNumber, loserNumber) {
 }
 
 async function loadPokemonData() {
-  if (window.POKEMON_DATA && Array.isArray(window.POKEMON_DATA) && window.POKEMON_DATA.length > 0) {
-    state.pokemon = window.POKEMON_DATA;
-  } else {
-    // CSV fallback
-    const response = await fetch("pokemon_images_log.csv");
-    const lines = (await response.text()).trim().split("\n").slice(1);
-    state.pokemon = lines.map((line) => {
-      const [number, name, pageUrl, image, localFilename] = parseCsvLine(line);
-      const num = Number(number);
-      let gen = 1;
-      if (num <= 151) gen = 1;
-      else if (num <= 251) gen = 2;
-      else if (num <= 386) gen = 3;
-      else if (num <= 493) gen = 4;
-      else if (num <= 649) gen = 5;
-      else if (num <= 721) gen = 6;
-      else if (num <= 809) gen = 7;
-      else if (num <= 905) gen = 8;
-      else gen = 9;
-
-      const fileName = localFilename.replace(/^\d{4}_/, "").replace(/\.(png|jpg|webp)$/, "");
-      return { number: num, name, fileName, remoteUrl: image, gen };
-    });
-  }
+  state.pokemon = Array.isArray(window.POKEMON_DATA) ? window.POKEMON_DATA : [];
 
   // Load local storage fallback across all historical version keys
   const savedGlobal = loadSavedLocalStorage();

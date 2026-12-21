@@ -4,6 +4,14 @@ const path = require("path");
 
 const PORT = process.env.PORT || 3000;
 const DATA_FILE = path.join(__dirname, "global_stats.json");
+const PUBLIC_DIR = path.join(__dirname, "public");
+const MIME_TYPES = {
+  ".html": "text/html",
+  ".js": "application/javascript",
+  ".css": "text/css",
+  ".json": "application/json",
+  ".png": "image/png",
+};
 
 // Optional durable storage: Upstash Redis (REST API, no client library needed).
 // Render's local filesystem is ephemeral and gets wiped on every deploy, so
@@ -178,19 +186,20 @@ const server = http.createServer((req, res) => {
     return;
   }
 
-  // Serve static web app files
-  let filePath = path.join(__dirname, url.pathname === "/" ? "index.html" : url.pathname);
-  if (fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
+  // Serve static web app files from public/ only (never the repo root).
+  let requested;
+  try {
+    requested = decodeURIComponent(url.pathname);
+  } catch (e) {
+    res.writeHead(400, { "Content-Type": "text/plain" });
+    res.end("400 Bad Request");
+    return;
+  }
+  const filePath = path.join(PUBLIC_DIR, requested === "/" ? "index.html" : requested);
+  const insidePublic = filePath.startsWith(PUBLIC_DIR + path.sep);
+  if (insidePublic && fs.existsSync(filePath) && fs.statSync(filePath).isFile()) {
     const ext = path.extname(filePath).toLowerCase();
-    const mimeTypes = {
-      ".html": "text/html",
-      ".js": "application/javascript",
-      ".css": "text/css",
-      ".json": "application/json",
-      ".png": "image/png",
-      ".csv": "text/csv"
-    };
-    res.writeHead(200, { "Content-Type": mimeTypes[ext] || "application/octet-stream" });
+    res.writeHead(200, { "Content-Type": MIME_TYPES[ext] || "application/octet-stream" });
     fs.createReadStream(filePath).pipe(res);
   } else {
     res.writeHead(404, { "Content-Type": "text/plain" });

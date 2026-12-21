@@ -76,7 +76,7 @@ body {
   overflow: hidden;
   background-color: var(--bg-app);
   color: var(--text-primary);
-  font-family: "DM Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-family: "Chivo", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
   line-height: 1.5;
   transition: background-color 0.2s var(--ease), color 0.2s var(--ease);
 }
@@ -119,7 +119,7 @@ button, input, select {
 }
 
 .brand-wordmark {
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Chivo Mono", monospace;
   font-size: 22px;
   font-weight: 700;
   letter-spacing: -0.03em;
@@ -260,7 +260,7 @@ button, input, select {
 
 h2 {
   margin: 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Chivo Mono", monospace;
   font-size: 28px;
   font-weight: 700;
   letter-spacing: -0.02em;
@@ -388,7 +388,7 @@ h2 {
   align-items: center;
   padding: 3px 8px;
   border-radius: 6px;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Chivo", sans-serif;
   font-size: 12px;
   font-weight: 700;
   color: #fff;
@@ -436,14 +436,14 @@ h2 {
 
 .dex-number {
   color: var(--text-muted);
-  font-family: "Space Grotesk", monospace;
+  font-family: "Chivo", sans-serif;
   font-size: 14px;
   font-weight: 700;
 }
 
 .pokemon-card h3 {
   margin: 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Chivo Mono", monospace;
   font-size: 22px;
   font-weight: 700;
   text-align: right;
@@ -487,7 +487,7 @@ h2 {
   border-radius: 50%;
   color: var(--text-secondary);
   background-color: var(--bg-surface);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Chivo", sans-serif;
   font-weight: 700;
   font-size: 13px;
   box-shadow: var(--shadow-sm);
@@ -603,7 +603,7 @@ h2 {
   border-radius: var(--radius-sm);
   background-color: var(--bg-surface);
   color: var(--text-muted);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Chivo", sans-serif;
   font-size: 11px;
   font-weight: 700;
   cursor: pointer;
@@ -718,7 +718,7 @@ tr:hover td {
 
 td:first-child {
   color: var(--text-muted);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Chivo", sans-serif;
   font-weight: 700;
 }
 
@@ -772,7 +772,7 @@ td:first-child {
 
 .disclosure-box h3 {
   margin: 0 0 8px 0;
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Chivo", sans-serif;
   font-size: 18px;
   color: var(--text-primary);
 }
@@ -802,7 +802,7 @@ td:first-child {
 
 .footer-left strong {
   color: var(--text-primary);
-  font-family: "Space Grotesk", sans-serif;
+  font-family: "Chivo", sans-serif;
   font-size: 18px;
   font-weight: 700;
   margin-left: 6px;

@@ -17,16 +17,18 @@ Then open http://localhost:8787. Votes are stored in a local simulated D1 databa
 
 ## Deploy
 
-**Option 1: from GitHub (recommended).** In the Cloudflare dashboard go to Workers & Pages, choose Create, then Import a repository, and pick this repo. Leave the build command empty and keep the deploy command `npx wrangler deploy`. Every push to `main` then deploys.
+1. **First deploy, from your machine.** This uses your own Cloudflare login, which is allowed to create the D1 database.
 
-**Option 2: from your machine.**
+   ```bash
+   npx wrangler login
+   npm run deploy
+   ```
 
-```bash
-npx wrangler login
-npm run deploy
-```
+   It prints the site's address (`https://pokeranker.<your-subdomain>.workers.dev`). The first deploy creates the D1 database for the `DB` binding automatically, and the Worker creates its table the first time it runs. If wrangler asks to write the new database ID into `wrangler.jsonc`, say yes and commit the change; the ID is not a secret.
 
-On the first deploy Cloudflare creates the D1 database for the `DB` binding automatically, and the Worker creates its table the first time it runs. There is nothing else to set up. To use your own domain, add it under the Worker's Settings, then Domains & Routes.
+2. **Auto-deploy on every push.** In the Cloudflare dashboard open Workers & Pages, select the `pokeranker` Worker, then Settings, then Builds, and connect this GitHub repo. Keep the branch as `main`, leave the build command empty, and keep the deploy command `npx wrangler deploy`. The Worker name in the dashboard must match `name` in `wrangler.jsonc`.
+
+3. **Custom domain (optional).** Worker Settings, then Domains & Routes, then Add, then Custom domain. The domain must use Cloudflare DNS.
 
 ## Project layout
 
